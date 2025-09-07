@@ -1,0 +1,20 @@
+{
+  "packageDirectories": [
+    {
+      "versionName": "ver 0.1",
+      "versionNumber": "0.1.0.NEXT",
+      "path": "force-app",
+      "default": true,
+      "package": "Field Encryption Manager",
+      "versionDescription": ""
+    }
+  ],
+  "name": "field-encryption-manager",
+  "namespace": "fem",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "64.0",
+  "packageAliases": {
+    "Field Encryption Manager": "0HogL0000000X5dSAE",
+    "Field Encryption Manager@0.1.0-1": "04tgL00000066AnQAI"
+  }
+}
