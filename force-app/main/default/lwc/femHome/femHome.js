@@ -1,104 +1,7 @@
-import { LightningElement, track } from 'lwc';
-
-// 仮データ：オブジェクト一覧
-const MOCK_OBJECTS = [
-    { apiName: 'Account', label: '取引先', iconName: 'standard:account', type: 'standard' },
-    { apiName: 'Contact', label: '取引先責任者', iconName: 'standard:contact', type: 'standard' },
-    { apiName: 'Opportunity', label: '商談', iconName: 'standard:opportunity', type: 'standard' },
-    { apiName: 'Lead', label: 'リード', iconName: 'standard:lead', type: 'standard' },
-    { apiName: 'Case', label: 'ケース', iconName: 'standard:case', type: 'standard' },
-    { apiName: 'CustomObject1__c', label: 'カスタムオブジェクト1', iconName: 'standard:custom', type: 'custom' },
-    { apiName: 'CustomObject2__c', label: 'カスタムオブジェクト2', iconName: 'standard:custom', type: 'custom' },
-    { apiName: 'ManagedPackageObject__c', label: '管理パッケージオブジェクト', iconName: 'standard:apps', type: 'managed' }
-];
-
-// 仮データ：フィールド一覧（Accountオブジェクト用）
-const MOCK_ACCOUNT_FIELDS = [
-    {
-        apiName: 'Name',
-        label: '取引先名',
-        type: 'Text',
-        isEncrypted: false,
-        canEncrypt: true,
-        encryptionScheme: null,
-        status: 'Ready',
-        errorMessage: null,
-        isUnique: false,
-        isExternalId: false
-    },
-    {
-        apiName: 'Phone',
-        label: '電話',
-        type: 'Phone',
-        isEncrypted: false,
-        canEncrypt: true,
-        encryptionScheme: null,
-        status: 'Ready',
-        errorMessage: null,
-        isUnique: false,
-        isExternalId: false
-    },
-    {
-        apiName: 'Website',
-        label: 'ウェブサイト',
-        type: 'Url',
-        isEncrypted: false,
-        canEncrypt: true,
-        encryptionScheme: null,
-        status: 'Ready',
-        errorMessage: null,
-        isUnique: false,
-        isExternalId: false
-    },
-    {
-        apiName: 'BillingStreet',
-        label: '請求先住所',
-        type: 'TextArea',
-        isEncrypted: true,
-        canEncrypt: true,
-        encryptionScheme: 'Probabilistic',
-        status: 'Encrypted',
-        errorMessage: null,
-        isUnique: false,
-        isExternalId: false
-    },
-    {
-        apiName: 'AnnualRevenue',
-        label: '年間売上',
-        type: 'Currency',
-        isEncrypted: false,
-        canEncrypt: false,
-        encryptionScheme: null,
-        status: 'Not Supported',
-        errorMessage: '通貨項目は暗号化に対応していません',
-        isUnique: false,
-        isExternalId: false
-    },
-    {
-        apiName: 'ExternalId__c',
-        label: '外部ID',
-        type: 'Text',
-        isEncrypted: false,
-        canEncrypt: true,
-        encryptionScheme: null,
-        status: 'Ready',
-        errorMessage: null,
-        isUnique: true,
-        isExternalId: true
-    },
-    {
-        apiName: 'SecretData__c',
-        label: '機密データ',
-        type: 'Text',
-        isEncrypted: false,
-        canEncrypt: true,
-        encryptionScheme: null,
-        status: 'Ready',
-        errorMessage: null,
-        isUnique: false,
-        isExternalId: false
-    }
-];
+import { LightningElement, track, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getAccessibleObjects from '@salesforce/apex/FemMetadataService.getAccessibleObjects';
+import getObjectFields from '@salesforce/apex/FemMetadataService.getObjectFields';
 
 const FIELD_COLUMNS = [
     {
@@ -159,11 +62,30 @@ export default class FemHome extends LightningElement {
     @track showPermissionWarning = true;
     @track permissionWarningMessage = 'Customize Application権限が必要です。システム管理者にお問い合わせください。';
     @track isJobRunning = false;
+    @track isLoadingObjects = true;
+    @track isLoadingFields = false;
+    @track objectError = null;
+    @track fieldError = null;
 
     // プライベートプロパティ
-    objects = MOCK_OBJECTS;
+    objects = [];
     fields = [];
     fieldColumns = FIELD_COLUMNS;
+
+    // オブジェクト一覧を取得
+    @wire(getAccessibleObjects)
+    wiredObjects({ error, data }) {
+        this.isLoadingObjects = false;
+        if (data) {
+            this.objects = data;
+            this.objectError = null;
+        } else if (error) {
+            this.objectError = error;
+            this.objects = [];
+            console.error('Error loading objects:', error);
+            this.showToast('オブジェクト情報の取得に失敗しました', 'error');
+        }
+    }
 
     // 計算プロパティ
     get filteredObjects() {
@@ -195,7 +117,7 @@ export default class FemHome extends LightningElement {
     }
 
     get isActionDisabled() {
-        return this.selectedFieldsCount === 0 || this.isJobRunning;
+        return this.selectedFieldsCount === 0 || this.isJobRunning || this.isLoadingFields;
     }
 
     get isPauseDisabled() {
@@ -208,6 +130,18 @@ export default class FemHome extends LightningElement {
 
     get maxRowSelection() {
         return 1000;
+    }
+
+    get hasObjects() {
+        return this.objects && this.objects.length > 0;
+    }
+
+    get hasObjectError() {
+        return this.objectError !== null;
+    }
+
+    get hasFieldError() {
+        return this.fieldError !== null;
     }
 
     // オブジェクトのCSSクラス取得
@@ -239,6 +173,26 @@ export default class FemHome extends LightningElement {
         this.selectedFieldApiNames = event.detail.selectedRows.map(row => row.apiName);
     }
 
+    // フィールドデータ読み込み（Apex呼び出し）
+    loadFieldsForObject(objectApiName) {
+        this.isLoadingFields = true;
+        this.fieldError = null;
+        this.fields = [];
+        
+        getObjectFields({ objectApiName: objectApiName })
+            .then(result => {
+                this.fields = this.prepareFieldData(result);
+                this.isLoadingFields = false;
+            })
+            .catch(error => {
+                this.fieldError = error;
+                this.fields = [];
+                this.isLoadingFields = false;
+                console.error('Error loading fields:', error);
+                this.showToast('フィールド情報の取得に失敗しました', 'error');
+            });
+    }
+
     handleEncrypt() {
         if (this.selectedFieldsCount > 0) {
             console.log('暗号化対象フィールド:', this.selectedFieldApiNames);
@@ -266,17 +220,6 @@ export default class FemHome extends LightningElement {
         console.log('CSVエクスポートを実行します');
         // TODO: CSVエクスポート処理の実装
         this.showToast('CSVエクスポートを開始しました', 'info');
-    }
-
-    // フィールドデータ読み込み（仮実装）
-    loadFieldsForObject(objectApiName) {
-        // 実際の実装では、Apexメソッドを呼び出してフィールド情報を取得
-        if (objectApiName === 'Account') {
-            this.fields = this.prepareFieldData(MOCK_ACCOUNT_FIELDS);
-        } else {
-            // 他のオブジェクトの場合は空配列（実装時に追加）
-            this.fields = [];
-        }
     }
 
     // フィールドデータの整形
@@ -313,7 +256,11 @@ export default class FemHome extends LightningElement {
 
     // トースト表示用ヘルパー
     showToast(message, variant = 'info') {
-        // 実際の実装ではlightning/platformShowToastEventを使用
-        console.log(`${variant.toUpperCase()}: ${message}`);
+        const event = new ShowToastEvent({
+            title: variant === 'error' ? 'エラー' : variant === 'success' ? '成功' : '情報',
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(event);
     }
 }

@@ -44,18 +44,34 @@
 
             <!-- オブジェクト一覧 -->
             <div class="fem-object-list slds-m-top_small">
-              <template for:each={filteredObjects} for:item="obj">
-                <div key={obj.apiName} class={obj.cssClass} onclick={handleObjectSelect} data-object={obj.apiName}>
-                  <div class="slds-media slds-media_center">
-                    <div class="slds-media__figure">
-                      <lightning-icon icon-name={obj.iconName} size="small"></lightning-icon>
-                    </div>
-                    <div class="slds-media__body">
-                      <div class="slds-text-body_regular">{obj.label}</div>
-                      <div class="slds-text-color_weak slds-text-body_small">{obj.apiName}</div>
+              <template lwc:if={isLoadingObjects}>
+                <div class="slds-text-align_center slds-p-around_medium">
+                  <lightning-spinner alternative-text="オブジェクト読み込み中..." size="small"></lightning-spinner>
+                  <p class="slds-m-top_small">オブジェクト情報を読み込み中...</p>
+                </div>
+              </template>
+              
+              <template lwc:if={hasObjectError}>
+                <div class="slds-notify slds-notify_alert slds-theme_error slds-m-around_small" role="alert">
+                  <span class="slds-assistive-text">Error</span>
+                  <h2>オブジェクト情報の取得に失敗しました</h2>
+                </div>
+              </template>
+              
+              <template lwc:if={hasObjects}>
+                <template for:each={filteredObjects} for:item="obj">
+                  <div key={obj.apiName} class={obj.cssClass} onclick={handleObjectSelect} data-object={obj.apiName}>
+                    <div class="slds-media slds-media_center">
+                      <div class="slds-media__figure">
+                        <lightning-icon icon-name={obj.iconName} size="small"></lightning-icon>
+                      </div>
+                      <div class="slds-media__body">
+                        <div class="slds-text-body_regular">{obj.label}</div>
+                        <div class="slds-text-color_weak slds-text-body_small">{obj.apiName}</div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </template>
               </template>
             </div>
           </div>
@@ -86,16 +102,34 @@
                 </span>
               </div>
 
+              <!-- ローディング表示 -->
+              <template lwc:if={isLoadingFields}>
+                <div class="slds-text-align_center slds-p-around_large">
+                  <lightning-spinner alternative-text="フィールド読み込み中..." size="medium"></lightning-spinner>
+                  <p class="slds-m-top_small">フィールド情報を読み込み中...</p>
+                </div>
+              </template>
+
+              <!-- エラー表示 -->
+              <template lwc:if={hasFieldError}>
+                <div class="slds-notify slds-notify_alert slds-theme_error slds-m-around_small" role="alert">
+                  <span class="slds-assistive-text">Error</span>
+                  <h2>フィールド情報の取得に失敗しました</h2>
+                </div>
+              </template>
+
               <!-- フィールドテーブル -->
-              <lightning-datatable 
-                key-field="apiName" 
-                data={fields} 
-                columns={fieldColumns}
-                selected-rows={selectedFieldApiNames} 
-                onrowselection={handleFieldSelection} 
-                show-row-number-column={showRowNumbers} 
-                max-row-selection={maxRowSelection}>
-              </lightning-datatable>
+              <template lwc:if={fields}>
+                <lightning-datatable 
+                  key-field="apiName" 
+                  data={fields} 
+                  columns={fieldColumns}
+                  selected-rows={selectedFieldApiNames} 
+                  onrowselection={handleFieldSelection} 
+                  show-row-number-column={showRowNumbers} 
+                  max-row-selection={maxRowSelection}>
+                </lightning-datatable>
+              </template>
             </template>
             <template lwc:else>
               <div class="slds-text-align_center slds-p-around_large">
