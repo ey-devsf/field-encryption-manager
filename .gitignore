@@ -45,3 +45,6 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+
+**/AppSwitcher.appMenu-meta.xml
