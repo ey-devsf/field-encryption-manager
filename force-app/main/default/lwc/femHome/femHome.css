@@ -1,0 +1,140 @@
+.fem-container {
+    background: #fafaf9;
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+.fem-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+}
+
+.fem-header h1 {
+    margin: 0;
+    color: #16325c;
+}
+
+.fem-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.fem-main-content {
+    display: flex;
+    gap: 1rem;
+    height: calc(100vh - 200px);
+}
+
+.fem-left-pane {
+    flex: 0 0 350px;
+    min-width: 300px;
+}
+
+.fem-right-pane {
+    flex: 1;
+    min-width: 600px;
+}
+
+.fem-left-pane .slds-card,
+.fem-right-pane .slds-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.fem-left-pane .slds-card__body,
+.fem-right-pane .slds-card__body {
+    flex: 1;
+    overflow: auto;
+}
+
+.fem-object-list {
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+}
+
+.fem-object-item {
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+    border-radius: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.fem-object-item:hover {
+    background-color: #f3f3f2;
+}
+
+.fem-object-selected {
+    background-color: #d8edff !important;
+    border: 1px solid #1589ee;
+}
+
+.fem-object-selected:hover {
+    background-color: #d8edff !important;
+}
+
+/* ステータス別のスタイリング */
+.status-ready {
+    color: #04844b;
+}
+
+.status-encrypted {
+    color: #0176d3;
+}
+
+.status-not-supported {
+    color: #c23934;
+}
+
+.status-error {
+    color: #c23934;
+}
+
+.status-in-progress {
+    color: #fe9339;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+    .fem-main-content {
+        flex-direction: column;
+        height: auto;
+    }
+    
+    .fem-left-pane {
+        flex: none;
+        min-height: 300px;
+    }
+    
+    .fem-right-pane {
+        flex: none;
+        min-height: 400px;
+    }
+    
+    .fem-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .fem-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+
+/* 権限警告バナーのスタイル調整 */
+.slds-notify_alert {
+    margin-bottom: 1rem;
+}
+
+/* datatable のスクロール対応 */
+.fem-right-pane lightning-datatable {
+    height: calc(100% - 80px);
+}
