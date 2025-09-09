@@ -384,9 +384,9 @@ public with sharing class FemMetadataService {
             return true;
         }
         
-        // Labelが空またはAPI名と同じ（システムオブジェクトの特徴）
+        // Labelが空の場合のみ除外（システムオブジェクトの特徴）
         String label = describe.getLabel();
-        if (String.isBlank(label) || label.equals(describe.getName())) {
+        if (String.isBlank(label)) {
             return true;
         }
         
@@ -399,7 +399,7 @@ public with sharing class FemMetadataService {
     private static Boolean isBusinessRelevantObject(Schema.DescribeSObjectResult describe) {
         String objectName = describe.getName().toLowerCase();
         
-        // 主要な標準ビジネスオブジェクト
+        // 主要な標準ビジネスオブジェクト（必ず表示する）
         Set<String> businessObjects = new Set<String>{
             'account', 'contact', 'lead', 'opportunity', 'case', 'solution',
             'campaign', 'campaignmember', 'product2', 'pricebook2', 'pricebookentry',
@@ -423,14 +423,18 @@ public with sharing class FemMetadataService {
             return true;
         }
         
-        // その他の判定条件
-        // タブで表示されているオブジェクト
-        if (describe.isCreateable() && describe.isSearchable() && describe.getRecordTypeInfos().size() >= 0) {
-            // ラベルがあり、キューラブル（検索可能）で作成可能なオブジェクト
+        // 標準オブジェクトで作成可能かつ検索可能なもの
+        if (!describe.isCustom() && describe.isCreateable() && describe.isSearchable()) {
             String label = describe.getLabel();
+            // ラベルがあり、明らかにビジネス用途のオブジェクト
             if (String.isNotBlank(label) && !label.equals(describe.getName())) {
                 return true;
             }
+        }
+        
+        // カスタム設定やカスタムメタデータタイプも含める
+        if (describe.isCustom() && (objectName.endsWith('__mdt') || objectName.endsWith('__c'))) {
+            return true;
         }
         
         return false;
