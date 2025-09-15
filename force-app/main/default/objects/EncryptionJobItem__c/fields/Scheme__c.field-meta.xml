@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Scheme__c</fullName>
+    <label>Encryption Scheme</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Probabilistic</fullName>
+                <default>true</default>
+                <label>確率的暗号化（Probabilistic）</label>
+            </value>
+            <value>
+                <fullName>Deterministic</fullName>
+                <default>false</default>
+                <label>確定的暗号化（Deterministic）</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
