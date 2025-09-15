@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+	<types>
+		<members>EncryptionJobItem__c</members>
+		<members>EncryptionJob__c</members>
+		<name>CustomObject</name>
+	</types>
+	<types>
+		<members>EncryptionJob__c</members>
+		<members>FieldEncryptionManagerTab</members>
+		<name>CustomTab</name>
+	</types>
+	<types>
+		<members>EncryptionJobItemRecordPage</members>
+		<members>EncryptionJobRecordPage</members>
+		<name>FlexiPage</name>
+	</types>
+	<types>
+		<members>EncryptionJobItem__c-Encryption Job Item Layout</members>
+		<members>EncryptionJob__c-Encryption Job Layout</members>
+		<name>Layout</name>
+	</types>
+	<types>
+		<members>FieldEncryptionManagerUser</members>
+		<name>PermissionSet</name>
+	</types>
+	<version>64.0</version>
+</Package>
