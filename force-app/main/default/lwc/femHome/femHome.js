@@ -66,6 +66,7 @@ export default class FemHome extends LightningElement {
     @track isLoadingFields = false;
     @track objectError = null;
     @track fieldError = null;
+    @track showEncryptionConfirmDialog = false;
 
     // プライベートプロパティ
     objects = [];
@@ -144,6 +145,35 @@ export default class FemHome extends LightningElement {
         return this.fieldError !== null;
     }
 
+    // 暗号化確認ダイアログ用の計算プロパティ
+    get selectedFields() {
+        return this.fields.filter(field => 
+            this.selectedFieldApiNames.includes(field.apiName)
+        );
+    }
+
+    get encryptableFieldsList() {
+        return this.selectedFields.filter(field => 
+            field.canEncrypt && !field.isEncrypted
+        );
+    }
+
+    get encryptableFieldsCount() {
+        return this.encryptableFieldsList.length;
+    }
+
+    get alreadyEncryptedCount() {
+        return this.selectedFields.filter(field => field.isEncrypted).length;
+    }
+
+    get hasEncryptableFields() {
+        return this.encryptableFieldsCount > 0;
+    }
+
+    get hasNoEncryptableFields() {
+        return this.encryptableFieldsCount === 0;
+    }
+
     // オブジェクトのCSSクラス取得
     getObjectCssClass(obj) {
         let baseClass = 'fem-object-item slds-p-around_small slds-border_bottom';
@@ -203,9 +233,30 @@ export default class FemHome extends LightningElement {
 
     handleEncrypt() {
         if (this.selectedFieldsCount > 0) {
-            console.log('暗号化対象フィールド:', this.selectedFieldApiNames);
-            // TODO: 暗号化処理の実装
-            this.showToast('暗号化処理を開始しました', 'success');
+            // 確認ダイアログを表示
+            this.showEncryptionConfirmDialog = true;
+        } else {
+            this.showToast('暗号化対象のフィールドを選択してください', 'warning');
+        }
+    }
+
+    handleCancelEncryption() {
+        this.showEncryptionConfirmDialog = false;
+    }
+
+    handleConfirmEncryption() {
+        this.showEncryptionConfirmDialog = false;
+        
+        // 暗号化可能なフィールドのみを処理対象とする
+        const encryptableFields = this.encryptableFieldsList;
+        
+        if (encryptableFields.length > 0) {
+            console.log('暗号化開始 - 対象フィールド:', encryptableFields.map(f => f.apiName));
+            // TODO: 実際の暗号化処理を呼び出し
+            this.showToast(`${encryptableFields.length}個のフィールドの暗号化を開始しました`, 'success');
+            this.isJobRunning = true;
+        } else {
+            this.showToast('暗号化可能なフィールドがありません', 'warning');
         }
     }
 

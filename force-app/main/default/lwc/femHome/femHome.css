@@ -138,3 +138,35 @@
 .fem-right-pane lightning-datatable {
     height: calc(100% - 80px);
 }
+
+/* モーダルダイアログのスタイル */
+.slds-modal__container {
+    max-width: 600px;
+}
+
+.slds-modal__content .slds-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e5e5e5;
+}
+
+.slds-modal__content .slds-text-heading_medium {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.slds-scrollable_y {
+    border: 1px solid #e5e5e5;
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+    background-color: #fafafa;
+}
+
+.slds-list_dotted .slds-item {
+    padding: 0.25rem 0;
+    display: flex;
+    align-items: center;
+}
+
+.slds-list_dotted .slds-item:not(:last-child) {
+    border-bottom: 1px dotted #e5e5e5;
+}
