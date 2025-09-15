@@ -170,7 +170,15 @@ export default class FemHome extends LightningElement {
     }
 
     handleFieldSelection(event) {
-        this.selectedFieldApiNames = event.detail.selectedRows.map(row => row.apiName);
+        // 選択された行から暗号化可能なフィールドのみをフィルタリング
+        const validSelectedRows = event.detail.selectedRows.filter(row => row.canEncrypt);
+        this.selectedFieldApiNames = validSelectedRows.map(row => row.apiName);
+        
+        // 暗号化不可フィールドが選択された場合の警告
+        const invalidCount = event.detail.selectedRows.length - validSelectedRows.length;
+        if (invalidCount > 0) {
+            this.showToast(`${invalidCount}個の暗号化不可の項目は選択から除外しました。`, 'warning');
+        }
     }
 
     // フィールドデータ読み込み（Apex呼び出し）
